@@ -75,6 +75,7 @@ jobs:
         go-version: 1.27.3
 
     - name: install my-go
+      if: env.SUPPORT_CURRENT == 'true'
       run: go install github.com/egoist/mygo/cmd/mygo@v0.10.0
 
     - uses: actions/checkout@v6
