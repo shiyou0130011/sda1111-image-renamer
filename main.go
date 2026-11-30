@@ -2,6 +2,10 @@ package main
 
 import (
 	"log"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
 
 	"ai-img-renamer/internal/dialog"
 
@@ -16,17 +20,45 @@ type app struct {
 	window *mygo.Window
 	list   ui.ListState
 	folder string
+	files  []string
+}
+
+func listPNGFiles(folder string) ([]string, error) {
+	entries, err := os.ReadDir(folder)
+	if err != nil {
+		return nil, err
+	}
+
+	files := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		if strings.EqualFold(filepath.Ext(entry.Name()), ".png") {
+			files = append(files, entry.Name())
+		}
+	}
+	sort.Strings(files)
+	return files, nil
 }
 
 func (a *app) selectFolder() {
 	dialog.SelectFolder(a.window, func(path string) {
+		files, err := listPNGFiles(path)
+		if err != nil {
+			log.Printf("read folder %q: %v", path, err)
+			files = nil
+		}
+
 		if a.window != nil {
 			a.window.Update(func() {
 				a.folder = path
+				a.files = files
 			})
 			return
 		}
 		a.folder = path
+		a.files = files
 	})
 }
 
@@ -41,7 +73,9 @@ func (a *app) view(c *ui.Context) {
 			})
 		})
 
-		ui.List(c, &a.list, 0, func(i int) {}).Grow(1)
+		ui.List(c, &a.list, len(a.files), func(i int) {
+			ui.Text(c, a.files[i]).Padding(6, 12)
+		}).Grow(1)
 	})
 }
 
