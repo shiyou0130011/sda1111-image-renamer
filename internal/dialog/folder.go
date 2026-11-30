@@ -1,22 +1,21 @@
 package dialog
 
-import "github.com/egoist/mygo"
+import (
+	"github.com/egoist/mygo"
+	sqdialog "github.com/sqweek/dialog"
+)
 
 // SelectFolder opens a native folder selection dialog and calls onSelect with
 // the chosen path. The dialog runs in a background goroutine so it does not
 // block the UI thread.
 func SelectFolder(parent *mygo.Window, onSelect func(path string)) {
 	go func() {
-		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
-			Parent:    parent,
-			Title:     "選擇資料夾",
-			Directory: true,
-		})
-		if err != nil || len(paths) == 0 {
+		path, err := sqdialog.Directory().Title("選擇資料夾").Browse()
+		if err != nil || path == "" {
 			return
 		}
 		if onSelect != nil {
-			onSelect(paths[0])
+			onSelect(path)
 		}
 	}()
 }

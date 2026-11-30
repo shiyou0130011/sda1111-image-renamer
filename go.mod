@@ -4,10 +4,14 @@ go 1.27.3
 
 tool github.com/egoist/mygo/cmd/mygo
 
-require github.com/egoist/mygo v0.10.0
+require (
+	github.com/egoist/mygo v0.10.0
+	github.com/sqweek/dialog v0.0.0-20260123140253-64c163d53aac
+)
 
 require (
 	github.com/ProtonMail/go-crypto v1.4.1 // indirect
+	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf // indirect
 	github.com/cloudflare/circl v1.6.2 // indirect
 	github.com/ebitengine/purego v0.11.1 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
