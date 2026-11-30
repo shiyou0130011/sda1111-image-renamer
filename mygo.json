@@ -1,0 +1,6 @@
+{
+  "name": "ai-img-renamer",
+  "identifier": "com.example.aiimgrenamer",
+  "version": "0.1.0",
+  "out": "build"
+}
