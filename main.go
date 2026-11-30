@@ -3,6 +3,8 @@ package main
 import (
 	"log"
 
+	"ai-img-renamer/internal/dialog"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,23 +19,15 @@ type app struct {
 }
 
 func (a *app) selectFolder() {
-	go func() {
-		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
-			Parent:    a.window,
-			Title:     "選擇資料夾",
-			Directory: true,
-		})
-		if err != nil || len(paths) == 0 {
-			return
-		}
+	dialog.SelectFolder(a.window, func(path string) {
 		if a.window != nil {
 			a.window.Update(func() {
-				a.folder = paths[0]
+				a.folder = path
 			})
 			return
 		}
-		a.folder = paths[0]
-	}()
+		a.folder = path
+	})
 }
 
 func (a *app) view(c *ui.Context) {
