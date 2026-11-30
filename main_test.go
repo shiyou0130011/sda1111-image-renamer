@@ -6,22 +6,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The view runs without a window in tests, which click and type as a user
-// would.
 func TestView(t *testing.T) {
 	a := &app{}
-	tt := ui.NewTester(a.view, 480, 360)
-	if err := tt.Click("+"); err != nil {
-		t.Fatal(err)
+	tt := ui.NewTester(a.view, 800, 500)
+	if !tt.HasText("選擇資料夾") {
+		t.Errorf("missing 選擇資料夾 button, texts %q", tt.Texts())
 	}
-	if a.count != 1 || !tt.HasText("1") {
-		t.Errorf("count %d after a click, texts %q", a.count, tt.Texts())
-	}
-	if err := tt.Click("Name"); err != nil {
-		t.Fatal(err)
-	}
-	tt.Type("Ada")
-	if !tt.HasText("Hello, Ada!") {
-		t.Errorf("texts %q after typing a name", tt.Texts())
+	if !tt.HasText("開啟設定檔") {
+		t.Errorf("missing 開啟設定檔 button, texts %q", tt.Texts())
 	}
 }

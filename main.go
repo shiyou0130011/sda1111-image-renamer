@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"log"
 
 	"github.com/egoist/mygo"
@@ -12,29 +11,19 @@ import (
 // it, on the main thread, whenever the window needs a frame: after input,
 // after Window.Update, and while something animates.
 type app struct {
-	name  string
-	count int
+	list ui.ListState
 }
 
 func (a *app) view(c *ui.Context) {
-	t := c.Theme()
-	ui.Column(c).Fill().Center().Gap(16).Padding(24).Children(func() {
-		ui.Text(c, "ai-img-renamer").FontSize(26).Bold()
-		ui.TextInput(c, &a.name).Placeholder("Your name").Label("Name").Width(240)
-		greeting := "Hello!"
-		if a.name != "" {
-			greeting = fmt.Sprintf("Hello, %s!", a.name)
-		}
-		ui.Text(c, greeting).TextColor(t.TextMuted)
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			if ui.Button(c, "−").Width(44).Clicked() {
-				a.count--
-			}
-			ui.Textf(c, "%d", a.count).FontSize(20).Width(48).TextAlign(ui.Center)
-			if ui.PrimaryButton(c, "+").Width(44).Clicked() {
-				a.count++
-			}
+	ui.Row(c).Fill().Children(func() {
+		ui.Column(c).Width(260).Padding(12).Gap(12).Children(func() {
+			ui.Row(c).Gap(8).Children(func() {
+				ui.Button(c, "選擇資料夾")
+				ui.Button(c, "開啟設定檔")
+			})
 		})
+
+		ui.List(c, &a.list, 0, func(i int) {}).Grow(1)
 	})
 }
 
@@ -43,10 +32,10 @@ func main() {
 	mygo.App.WhenReady(func() {
 		mygo.NewWindow(mygo.WindowOptions{
 			Title:     "ai-img-renamer",
-			Width:     480,
-			Height:    360,
-			MinWidth:  320,
-			MinHeight: 280,
+			Width:     800,
+			Height:    500,
+			MinWidth:  480,
+			MinHeight: 320,
 			// Opens where the user left it last time.
 			StateKey: "main",
 			// The window shows the interface MyGo draws, not a web page.
