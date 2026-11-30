@@ -3,6 +3,8 @@ package main
 import (
 	"log"
 
+	"ai-img-renamer/internal/dialog"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
@@ -11,14 +13,30 @@ import (
 // it, on the main thread, whenever the window needs a frame: after input,
 // after Window.Update, and while something animates.
 type app struct {
-	list ui.ListState
+	window *mygo.Window
+	list   ui.ListState
+	folder string
+}
+
+func (a *app) selectFolder() {
+	dialog.SelectFolder(a.window, func(path string) {
+		if a.window != nil {
+			a.window.Update(func() {
+				a.folder = path
+			})
+			return
+		}
+		a.folder = path
+	})
 }
 
 func (a *app) view(c *ui.Context) {
 	ui.Row(c).Fill().Children(func() {
 		ui.Column(c).Width(260).Padding(12).Gap(12).Children(func() {
-			ui.Row(c).Gap(8).Children(func() {
-				ui.Button(c, "選擇資料夾")
+			ui.Column(c).Gap(8).Children(func() {
+				if ui.Button(c, "選擇資料夾").Clicked() {
+					a.selectFolder()
+				}
 				ui.Button(c, "開啟設定檔")
 			})
 		})
@@ -30,7 +48,7 @@ func (a *app) view(c *ui.Context) {
 func main() {
 	a := &app{}
 	mygo.App.WhenReady(func() {
-		mygo.NewWindow(mygo.WindowOptions{
+		a.window = mygo.NewWindow(mygo.WindowOptions{
 			Title:     "ai-img-renamer",
 			Width:     800,
 			Height:    500,
