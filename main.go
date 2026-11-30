@@ -17,7 +17,7 @@ type app struct {
 func (a *app) view(c *ui.Context) {
 	ui.Row(c).Fill().Children(func() {
 		ui.Column(c).Width(260).Padding(12).Gap(12).Children(func() {
-			ui.Row(c).Gap(8).Children(func() {
+			ui.Column(c).Gap(8).Children(func() {
 				ui.Button(c, "選擇資料夾")
 				ui.Button(c, "開啟設定檔")
 			})
