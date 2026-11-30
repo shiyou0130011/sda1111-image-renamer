@@ -70,7 +70,9 @@ jobs:
 
     - name: Set up Go
       if: env.SUPPORT_CURRENT == 'true'
-      uses: actions/setup-go@v6  
+      uses: actions/setup-go@v6        
+      with:
+        go-version: 1.27.3
 
     - name: install my-go
       run: go install github.com/egoist/mygo/cmd/mygo@v0.10.0
