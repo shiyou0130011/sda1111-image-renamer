@@ -75,7 +75,7 @@ func (a *app) view(c *ui.Context) {
 
 		ui.List(c, &a.list, len(a.files), func(i int) {
 			ui.Text(c, a.files[i]).Padding(6, 12)
-		}).Grow(1)
+		}).Grow(1).Fill().Background(ui.Hex("#efefef")).Dividers(1, ui.Hex("#dddddd"))
 	})
 }
 
