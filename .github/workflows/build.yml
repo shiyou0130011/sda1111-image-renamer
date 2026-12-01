@@ -110,7 +110,7 @@ jobs:
       if: env.SUPPORT_CURRENT == 'true'
 
     - name: linux / mac enable CGO  
-      if: env.SUPPORT_RUN_LINUX_64 == 'true' || env.SUPPORT_RUN_LINUX_ARM == 'true' || env.SUPPORT_RUN_MAC == 'true
+      if: env.SUPPORT_RUN_LINUX_64 == 'true' || env.SUPPORT_RUN_LINUX_ARM == 'true' || env.SUPPORT_RUN_MAC == 'true'
       run: go env -w CGO_ENABLED=1
       
     - name: linux setup lib
