@@ -4,8 +4,10 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/shiyou0130011/sda1111"
 )
@@ -19,31 +21,57 @@ func ListReadablePNGFiles(folder string) ([]string, error) {
 		return nil, err
 	}
 
-	files := make([]string, 0, len(entries))
+	names := make([]string, 0, len(entries))
 	for _, entry := range entries {
 		if entry.IsDir() {
 			continue
 		}
-		if !strings.EqualFold(filepath.Ext(entry.Name()), ".png") {
-			continue
+		if strings.EqualFold(filepath.Ext(entry.Name()), ".png") {
+			names = append(names, entry.Name())
 		}
-
-		name := entry.Name()
-		f, err := os.Open(filepath.Join(folder, name))
-		if err != nil {
-			log.Printf("無法讀取檔案 %q: %v", name, err)
-			continue
-		}
-
-		_, _, _, metaErr := sda1111.GetImageMetadata(f)
-		f.Close()
-		if metaErr != nil {
-			log.Printf("無法讀取檔案 %q: %v", name, metaErr)
-			continue
-		}
-
-		files = append(files, name)
 	}
+
+	limit := runtime.GOMAXPROCS(0)
+	if limit < 1 {
+		limit = 1
+	}
+	if limit > 8 {
+		limit = 8
+	}
+
+	sem := make(chan struct{}, limit)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	files := make([]string, 0, len(names))
+
+	for _, name := range names {
+		name := name
+		sem <- struct{}{}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			f, err := os.Open(filepath.Join(folder, name))
+			if err != nil {
+				log.Printf("無法讀取檔案 %q: %v", name, err)
+				return
+			}
+
+			_, _, _, metaErr := sda1111.GetImageMetadata(f)
+			f.Close()
+			if metaErr != nil {
+				log.Printf("無法讀取檔案 %q: %v", name, metaErr)
+				return
+			}
+
+			mu.Lock()
+			files = append(files, name)
+			mu.Unlock()
+		}()
+	}
+
+	wg.Wait()
 	sort.Strings(files)
 	return files, nil
 }
