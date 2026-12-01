@@ -10,8 +10,10 @@ import (
 
 // Modal stores state and renders the settings modal.
 type Modal struct {
-	Open       bool
-	FileFormat string
+	Open          bool
+	FileFormat    string
+	PromptOpen    bool
+	PromptEntries setting.PromptTable
 }
 
 // New returns a settings modal with default values.
@@ -44,6 +46,28 @@ func (m *Modal) saveFileFormat() {
 	}
 }
 
+func (m *Modal) showPrompt() {
+	s, err := setting.Load()
+	if err != nil {
+		log.Printf("load setting: %v", err)
+		s = setting.Default()
+	}
+	m.PromptEntries = append(setting.PromptTable(nil), s.Prompt...)
+	m.PromptOpen = true
+}
+
+func (m *Modal) savePrompt() {
+	s, err := setting.Load()
+	if err != nil {
+		log.Printf("load setting: %v", err)
+		s = setting.Default()
+	}
+	s.Prompt = append(setting.PromptTable(nil), m.PromptEntries...)
+	if err := setting.Save(s); err != nil {
+		log.Printf("save setting: %v", err)
+	}
+}
+
 // View renders the settings modal.
 func (m *Modal) View(c *ui.Context) {
 	ui.Modal(c, &m.Open, func() {
@@ -61,10 +85,71 @@ func (m *Modal) View(c *ui.Context) {
 				}
 			})
 
-			ui.Button(c, "提示詞對照表")
+			if ui.Button(c, "提示詞對照表").Clicked() {
+				m.showPrompt()
+			}
 
 			ui.Row(c).Justify(ui.End).Children(func() {
 				ui.Button(c, "還原成預設值")
+			})
+		})
+	})
+
+	m.promptView(c)
+}
+
+func (m *Modal) promptView(c *ui.Context) {
+	ui.Modal(c, &m.PromptOpen, func() {
+		ui.Column(c).Width(760).Padding(24).Gap(16).Children(func() {
+			ui.Row(c).Justify(ui.End).Children(func() {
+				if ui.Button(c, "X").Clicked() {
+					m.PromptOpen = false
+				}
+			})
+
+			ui.Column(c).Gap(8).Children(func() {
+				action := -1
+				for i := 0; i < len(m.PromptEntries); i++ {
+					idx := i
+					moved := ""
+					deleted := false
+					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+						if ui.TextInput(c, &m.PromptEntries[idx].Key).Width(220).Changed() {
+							m.savePrompt()
+						}
+						if ui.TextInput(c, &m.PromptEntries[idx].Value).Width(220).Changed() {
+							m.savePrompt()
+						}
+						if ui.Button(c, "↑").Clicked() && idx > 0 {
+							moved = "up"
+						}
+						if ui.Button(c, "↓").Clicked() && idx < len(m.PromptEntries)-1 {
+							moved = "down"
+						}
+						if ui.Button(c, "X").Clicked() {
+							deleted = true
+						}
+					})
+					if deleted {
+						m.PromptEntries = append(m.PromptEntries[:idx], m.PromptEntries[idx+1:]...)
+						m.savePrompt()
+						action = idx
+						break
+					}
+					if moved == "up" {
+						m.PromptEntries[idx-1], m.PromptEntries[idx] = m.PromptEntries[idx], m.PromptEntries[idx-1]
+						m.savePrompt()
+						action = idx
+						break
+					}
+					if moved == "down" {
+						m.PromptEntries[idx], m.PromptEntries[idx+1] = m.PromptEntries[idx+1], m.PromptEntries[idx]
+						m.savePrompt()
+						action = idx
+						break
+					}
+				}
+				_ = action
 			})
 		})
 	})
