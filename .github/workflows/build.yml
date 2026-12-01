@@ -41,9 +41,12 @@ jobs:
       matrix:
         include:
           - platform: 'macos-latest' # for Arm based macs (M1 and above).
-            args: '--target aarch64-apple-darwin'
+            arch: arm64
+            target: aarch64-apple-darwin
           - platform: 'macos-latest' # for Intel based macs.
-            args: '--target x86_64-apple-darwin'
+            arch: x86_64
+            target: x86_64-apple-darwin
+            
           - platform: 'ubuntu-22.04'  
             args: ''
 
@@ -83,14 +86,15 @@ jobs:
 
     - name: setup step condition for Mac
       if: matrix.platform == 'macos-latest'
+      shell: bash
       run: |
         echo SUPPORT_RUN_MAC=${{ inputs.buildMac }} >> $GITHUB_ENV
         echo "SUPPORT_RUN_WIN=false" >> $GITHUB_ENV
         echo SUPPORT_RUN_LINUX_64=false >> $GITHUB_ENV 
         echo SUPPORT_RUN_LINUX_ARM=false >> $GITHUB_ENV
-        echo SUPPORT_CURREN=${{ inputs.buildMac }} >> $GITHUB_ENV
-        echo SUPPORT_RUN_MAC_ARM=${{ inputs.buildMac && matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' && 'true' }}  >> $GITHUB_ENV
-        echo SUPPORT_RUN_MAC_x86=${{ inputs.buildMac && matrix.platform == 'macos-latest' && 'x86_64-apple-darwin' && 'true' }}  >> $GITHUB_ENV
+        echo SUPPORT_CURRENT=${{ inputs.buildMac }} >> $GITHUB_ENV
+        echo "SUPPORT_RUN_MAC_ARM=${{ inputs.buildMac && matrix.arch == 'arm64' }}" >> $GITHUB_ENV
+        echo "SUPPORT_RUN_MAC_X86=${{ inputs.buildMac && matrix.arch == 'x86_64' }}" >> $GITHUB_ENV
 
     - name: Set up Go
       if: env.SUPPORT_CURRENT == 'true'
