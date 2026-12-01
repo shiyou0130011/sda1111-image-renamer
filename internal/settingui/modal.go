@@ -32,6 +32,18 @@ func (m *Modal) Show() {
 	m.Open = true
 }
 
+func (m *Modal) saveFileFormat() {
+	s, err := setting.Load()
+	if err != nil {
+		log.Printf("load setting: %v", err)
+		s = setting.Default()
+	}
+	s.FileFormat = m.FileFormat
+	if err := setting.Save(s); err != nil {
+		log.Printf("save setting: %v", err)
+	}
+}
+
 // View renders the settings modal.
 func (m *Modal) View(c *ui.Context) {
 	ui.Modal(c, &m.Open, func() {
@@ -44,7 +56,9 @@ func (m *Modal) View(c *ui.Context) {
 
 			ui.Column(c).Gap(8).Children(func() {
 				ui.Text(c, "改名檔案格式")
-				ui.TextInput(c, &m.FileFormat).Fill()
+				if ui.TextInput(c, &m.FileFormat).Fill().Changed() {
+					m.saveFileFormat()
+				}
 			})
 
 			ui.Button(c, "提示詞對照表")
