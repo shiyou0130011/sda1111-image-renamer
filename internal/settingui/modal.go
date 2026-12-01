@@ -1,6 +1,8 @@
 package settingui
 
 import (
+	"log"
+
 	"ai-img-renamer/internal/setting"
 
 	"github.com/egoist/mygo/ui"
@@ -17,6 +19,17 @@ func New() Modal {
 	return Modal{
 		FileFormat: setting.Default().FileFormat,
 	}
+}
+
+// Show loads settings from the setting file and opens the modal.
+func (m *Modal) Show() {
+	s, err := setting.Load()
+	if err != nil {
+		log.Printf("load setting: %v", err)
+		s = setting.Default()
+	}
+	m.FileFormat = s.FileFormat
+	m.Open = true
 }
 
 // View renders the settings modal.

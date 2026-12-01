@@ -50,7 +50,7 @@ func (a *app) view(c *ui.Context) {
 					a.selectFolder()
 				}
 				if ui.Button(c, "開啟設定檔").Clicked() {
-					a.settings.Open = true
+					a.settings.Show()
 				}
 			})
 		})
