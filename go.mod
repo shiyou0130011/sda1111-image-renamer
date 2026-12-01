@@ -6,6 +6,7 @@ tool github.com/egoist/mygo/cmd/mygo
 
 require (
 	github.com/egoist/mygo v0.10.0
+	github.com/shiyou0130011/sda1111 v0.0.0-20261125053151-d9935d3c218d
 	github.com/sqweek/dialog v0.0.0-20260123140253-64c163d53aac
 )
 
