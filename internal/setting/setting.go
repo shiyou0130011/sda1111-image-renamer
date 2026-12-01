@@ -16,11 +16,24 @@ const (
 )
 
 // Setting stores application settings persisted in setting.toml.
-type Setting struct{}
+type Setting struct {
+	FileFormat   string            `toml:"file-format" comment:"改名後的檔名格式"`
+	PromptLength int               `toml:"prompt-length" comment:"{ PROMPT } 區塊的最大長度，-1 表示不限制長度"`
+	Prompt       map[string]string `toml:"PROMPT" comment:"提示詞的轉換"`
+}
 
 // Default returns the default application settings.
 func Default() Setting {
-	return Setting{}
+	return Setting{
+		FileFormat:   "{ MODEL }-{ SEED }-{ PROMPT }.{ EXT }",
+		PromptLength: -1,
+		Prompt: map[string]string{
+			"monochrome":     "monochrome",
+			"black and white": "monochrome",
+			"sunny":          "sunny",
+			"hot spring":     "hot spring ",
+		},
+	}
 }
 
 // Path returns the absolute path to the setting file.
