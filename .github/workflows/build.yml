@@ -111,7 +111,8 @@ jobs:
 
     - name: linux / mac enable CGO  
       if: env.SUPPORT_RUN_LINUX_64 == 'true' || env.SUPPORT_RUN_LINUX_ARM == 'true' || env.SUPPORT_RUN_MAC == 'true'
-      run: go env -w CGO_ENABLED=1
+      shell: bash
+      run: echo "CGO_ENABLED=1" >> $GITHUB_ENV
       
     - name: linux setup lib
       if: env.SUPPORT_RUN_LINUX_64 == 'true' || env.SUPPORT_RUN_LINUX_ARM == 'true'
