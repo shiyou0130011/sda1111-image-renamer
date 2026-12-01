@@ -65,7 +65,7 @@ jobs:
       if: matrix.platform == 'windows-latest'
       shell: pwsh
       run: |
-        $SUPPORT_RUN_WIN = "${{ inputs.buildMac }}" 
+        $SUPPORT_RUN_WIN = "${{ inputs.buildWindows }}" 
         echo "SUPPORT_RUN_WIN=$SUPPORT_RUN_WIN" >> $env:GITHUB_ENV
         echo "SUPPORT_CURRENT=$SUPPORT_RUN_WIN" >> $env:GITHUB_ENV
         echo "SUPPORT_RUN_LINUX_64=false" >> $env:GITHUB_ENV
