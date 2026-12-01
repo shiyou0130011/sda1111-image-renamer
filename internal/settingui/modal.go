@@ -1,0 +1,44 @@
+package settingui
+
+import (
+	"ai-img-renamer/internal/setting"
+
+	"github.com/egoist/mygo/ui"
+)
+
+// Modal stores state and renders the settings modal.
+type Modal struct {
+	Open       bool
+	FileFormat string
+}
+
+// New returns a settings modal with default values.
+func New() Modal {
+	return Modal{
+		FileFormat: setting.Default().FileFormat,
+	}
+}
+
+// View renders the settings modal.
+func (m *Modal) View(c *ui.Context) {
+	ui.Modal(c, &m.Open, func() {
+		ui.Column(c).Width(520).Padding(24).Gap(16).Children(func() {
+			ui.Row(c).Justify(ui.End).Children(func() {
+				if ui.Button(c, "X").Clicked() {
+					m.Open = false
+				}
+			})
+
+			ui.Column(c).Gap(8).Children(func() {
+				ui.Text(c, "改名檔案格式")
+				ui.TextInput(c, &m.FileFormat).Fill()
+			})
+
+			ui.Button(c, "提示詞對照表")
+
+			ui.Row(c).Justify(ui.End).Children(func() {
+				ui.Button(c, "還原成預設值")
+			})
+		})
+	})
+}
