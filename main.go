@@ -5,6 +5,7 @@ import (
 
 	"ai-img-renamer/internal/dialog"
 	"ai-img-renamer/internal/pngmeta"
+	"ai-img-renamer/internal/setting"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -14,10 +15,12 @@ import (
 // it, on the main thread, whenever the window needs a frame: after input,
 // after Window.Update, and while something animates.
 type app struct {
-	window *mygo.Window
-	list   ui.ListState
-	folder string
-	files  []string
+	window       *mygo.Window
+	list         ui.ListState
+	folder       string
+	files        []string
+	settingsOpen bool
+	fileFormat   string
 }
 
 func (a *app) selectFolder() {
@@ -47,7 +50,9 @@ func (a *app) view(c *ui.Context) {
 				if ui.Button(c, "選擇資料夾").Clicked() {
 					a.selectFolder()
 				}
-				ui.Button(c, "開啟設定檔")
+				if ui.Button(c, "開啟設定檔").Clicked() {
+					a.settingsOpen = true
+				}
 			})
 		})
 
@@ -55,10 +60,33 @@ func (a *app) view(c *ui.Context) {
 			ui.Text(c, a.files[i]).Padding(6, 12)
 		}).Grow(1).Fill().Background(ui.Hex("#efefef")).Dividers(1, ui.Hex("#dddddd"))
 	})
+
+	ui.Modal(c, &a.settingsOpen, func() {
+		ui.Column(c).Width(520).Padding(24).Gap(16).Children(func() {
+			ui.Row(c).Justify(ui.End).Children(func() {
+				if ui.Button(c, "X").Clicked() {
+					a.settingsOpen = false
+				}
+			})
+
+			ui.Column(c).Gap(8).Children(func() {
+				ui.Text(c, "改名檔案格式")
+				ui.TextInput(c, &a.fileFormat).Fill()
+			})
+
+			ui.Button(c, "提示詞對照表")
+
+			ui.Row(c).Justify(ui.End).Children(func() {
+				ui.Button(c, "還原成預設值")
+			})
+		})
+	})
 }
 
 func main() {
-	a := &app{}
+	a := &app{
+		fileFormat: setting.Default().FileFormat,
+	}
 	mygo.App.WhenReady(func() {
 		a.window = mygo.NewWindow(mygo.WindowOptions{
 			Title:     "ai-img-renamer",
