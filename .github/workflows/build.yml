@@ -83,6 +83,7 @@ jobs:
         echo SUPPORT_CURRENT=${{ (matrix.platform == 'ubuntu-22.04' || matrix.platform == 'ubuntu-22.04-arm') && inputs.buildLinux }} >> $GITHUB_ENV
         echo SUPPORT_RUN_MAC_ARM=false >> $GITHUB_ENV
         echo SUPPORT_RUN_MAC_x86=false >> $GITHUB_ENV
+        echo "CGO_ENABLED=1" >> $GITHUB_ENV
 
     - name: setup step condition for Mac
       if: matrix.platform == 'macos-latest'
@@ -95,6 +96,7 @@ jobs:
         echo SUPPORT_CURRENT=${{ inputs.buildMac }} >> $GITHUB_ENV
         echo "SUPPORT_RUN_MAC_ARM=${{ inputs.buildMac && matrix.arch == 'arm64' }}" >> $GITHUB_ENV
         echo "SUPPORT_RUN_MAC_X86=${{ inputs.buildMac && matrix.arch == 'x86_64' }}" >> $GITHUB_ENV
+        echo "CGO_ENABLED=1" >> $GITHUB_ENV
 
     - name: Set up Go
       if: env.SUPPORT_CURRENT == 'true'
