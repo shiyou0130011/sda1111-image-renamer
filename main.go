@@ -11,6 +11,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+	"github.com/shiyou0130011/sda1111"
 )
 
 // app is the state the window shows. Its view builds the interface from
@@ -34,9 +35,25 @@ func listPNGFiles(folder string) ([]string, error) {
 		if entry.IsDir() {
 			continue
 		}
-		if strings.EqualFold(filepath.Ext(entry.Name()), ".png") {
-			files = append(files, entry.Name())
+		if !strings.EqualFold(filepath.Ext(entry.Name()), ".png") {
+			continue
 		}
+
+		name := entry.Name()
+		f, err := os.Open(filepath.Join(folder, name))
+		if err != nil {
+			log.Printf("無法讀取檔案 %q: %v", name, err)
+			continue
+		}
+
+		_, _, _, metaErr := sda1111.GetImageMetadata(f)
+		f.Close()
+		if metaErr != nil {
+			log.Printf("無法讀取檔案 %q: %v", name, metaErr)
+			continue
+		}
+
+		files = append(files, name)
 	}
 	sort.Strings(files)
 	return files, nil
