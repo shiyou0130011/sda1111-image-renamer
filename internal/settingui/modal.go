@@ -107,49 +107,51 @@ func (m *Modal) promptView(c *ui.Context) {
 				}
 			})
 
-			ui.Column(c).Gap(8).Children(func() {
-				action := -1
-				for i := 0; i < len(m.PromptEntries); i++ {
-					idx := i
-					moved := ""
-					deleted := false
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-						if ui.TextInput(c, &m.PromptEntries[idx].Key).Width(220).Changed() {
+			ui.Scroll(c).MaxHeight(360).Children(func() {
+				ui.Column(c).Gap(8).Children(func() {
+					action := -1
+					for i := 0; i < len(m.PromptEntries); i++ {
+						idx := i
+						moved := ""
+						deleted := false
+						ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+							if ui.TextInput(c, &m.PromptEntries[idx].Key).Width(220).Changed() {
+								m.savePrompt()
+							}
+							if ui.TextInput(c, &m.PromptEntries[idx].Value).Width(220).Changed() {
+								m.savePrompt()
+							}
+							if ui.Button(c, "↑").Clicked() && idx > 0 {
+								moved = "up"
+							}
+							if ui.Button(c, "↓").Clicked() && idx < len(m.PromptEntries)-1 {
+								moved = "down"
+							}
+							if ui.Button(c, "X").Clicked() {
+								deleted = true
+							}
+						})
+						if deleted {
+							m.PromptEntries = append(m.PromptEntries[:idx], m.PromptEntries[idx+1:]...)
 							m.savePrompt()
+							action = idx
+							break
 						}
-						if ui.TextInput(c, &m.PromptEntries[idx].Value).Width(220).Changed() {
+						if moved == "up" {
+							m.PromptEntries[idx-1], m.PromptEntries[idx] = m.PromptEntries[idx], m.PromptEntries[idx-1]
 							m.savePrompt()
+							action = idx
+							break
 						}
-						if ui.Button(c, "↑").Clicked() && idx > 0 {
-							moved = "up"
+						if moved == "down" {
+							m.PromptEntries[idx], m.PromptEntries[idx+1] = m.PromptEntries[idx+1], m.PromptEntries[idx]
+							m.savePrompt()
+							action = idx
+							break
 						}
-						if ui.Button(c, "↓").Clicked() && idx < len(m.PromptEntries)-1 {
-							moved = "down"
-						}
-						if ui.Button(c, "X").Clicked() {
-							deleted = true
-						}
-					})
-					if deleted {
-						m.PromptEntries = append(m.PromptEntries[:idx], m.PromptEntries[idx+1:]...)
-						m.savePrompt()
-						action = idx
-						break
 					}
-					if moved == "up" {
-						m.PromptEntries[idx-1], m.PromptEntries[idx] = m.PromptEntries[idx], m.PromptEntries[idx-1]
-						m.savePrompt()
-						action = idx
-						break
-					}
-					if moved == "down" {
-						m.PromptEntries[idx], m.PromptEntries[idx+1] = m.PromptEntries[idx+1], m.PromptEntries[idx]
-						m.savePrompt()
-						action = idx
-						break
-					}
-				}
-				_ = action
+					_ = action
+				})
 			})
 
 			if ui.Button(c, "新增").Clicked() {
