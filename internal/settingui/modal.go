@@ -107,7 +107,7 @@ func (m *Modal) promptView(c *ui.Context) {
 				}
 			})
 
-			ui.Scroll(c).MaxHeight(360).Children(func() {
+			ui.Scroll(c).MaxHeight(360).KeepScrollbars(true).Children(func() {
 				ui.Column(c).Gap(8).Children(func() {
 					action := -1
 					for i := 0; i < len(m.PromptEntries); i++ {
