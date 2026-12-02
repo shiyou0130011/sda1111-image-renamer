@@ -12,10 +12,18 @@ import (
 	"github.com/shiyou0130011/sda1111"
 )
 
-// ListReadablePNGFiles returns sorted PNG file names in folder whose metadata
-// can be read by sda1111. Files that cannot be opened or parsed are logged and
+// File stores a readable PNG file and its image metadata.
+type File struct {
+	Name   string
+	Prompt string
+	Seed   int64
+	Model  string
+}
+
+// ListReadablePNGFiles returns sorted PNG files in folder whose metadata can be
+// read by sda1111. Files that cannot be opened or parsed are logged and
 // excluded from the result.
-func ListReadablePNGFiles(folder string) ([]string, error) {
+func ListReadablePNGFiles(folder string) ([]File, error) {
 	entries, err := os.ReadDir(folder)
 	if err != nil {
 		return nil, err
@@ -42,7 +50,7 @@ func ListReadablePNGFiles(folder string) ([]string, error) {
 	sem := make(chan struct{}, limit)
 	var wg sync.WaitGroup
 	var mu sync.Mutex
-	files := make([]string, 0, len(names))
+	files := make([]File, 0, len(names))
 
 	for _, name := range names {
 		name := name
@@ -58,7 +66,7 @@ func ListReadablePNGFiles(folder string) ([]string, error) {
 				return
 			}
 
-			_, _, _, metaErr := sda1111.GetImageMetadata(f)
+			prompt, seed, model, metaErr := sda1111.GetImageMetadata(f)
 			f.Close()
 			if metaErr != nil {
 				log.Printf("無法讀取檔案 %q: %v", name, metaErr)
@@ -66,12 +74,17 @@ func ListReadablePNGFiles(folder string) ([]string, error) {
 			}
 
 			mu.Lock()
-			files = append(files, name)
+			files = append(files, File{
+				Name:   name,
+				Prompt: prompt,
+				Seed:   seed,
+				Model:  model,
+			})
 			mu.Unlock()
 		}()
 	}
 
 	wg.Wait()
-	sort.Strings(files)
+	sort.Slice(files, func(i, j int) bool { return files[i].Name < files[j].Name })
 	return files, nil
 }
