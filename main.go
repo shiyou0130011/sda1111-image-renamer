@@ -2,9 +2,12 @@ package main
 
 import (
 	"log"
+	"path/filepath"
 
 	"ai-img-renamer/internal/dialog"
 	"ai-img-renamer/internal/pngmeta"
+	"ai-img-renamer/internal/renamer"
+	"ai-img-renamer/internal/setting"
 	"ai-img-renamer/internal/settingui"
 
 	"github.com/egoist/mygo"
@@ -18,7 +21,7 @@ type app struct {
 	window   *mygo.Window
 	list     ui.ListState
 	folder   string
-	files    []string
+	files    []pngmeta.File
 	settings settingui.Modal
 }
 
@@ -43,6 +46,12 @@ func (a *app) selectFolder() {
 }
 
 func (a *app) view(c *ui.Context) {
+	renameCfg, err := setting.Load()
+	if err != nil {
+		log.Printf("load setting: %v", err)
+		renameCfg = setting.Default()
+	}
+
 	ui.Row(c).Fill().Children(func() {
 		ui.Column(c).Width(260).Padding(12).Gap(12).Children(func() {
 			ui.Column(c).Gap(8).Children(func() {
@@ -56,7 +65,12 @@ func (a *app) view(c *ui.Context) {
 		})
 
 		ui.List(c, &a.list, len(a.files), func(i int) {
-			ui.Text(c, a.files[i]).Padding(6, 12)
+			f := a.files[i]
+			renamed := renamer.BuildFileName(renameCfg, f.Model, f.Seed, f.Prompt, filepath.Ext(f.Name))
+			ui.Row(c).Fill().Children(func() {
+				ui.Text(c, f.Name).Grow(1).Padding(6, 12)
+				ui.Text(c, renamed).Grow(1).Padding(6, 12)
+			})
 		}).Grow(1).Fill().Background(ui.Hex("#efefef")).Dividers(1, ui.Hex("#dddddd"))
 	})
 

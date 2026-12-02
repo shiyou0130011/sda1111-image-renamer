@@ -1,19 +1,25 @@
 package settingui
 
 import (
+	_ "embed"
 	"log"
+	"strings"
 
 	"ai-img-renamer/internal/setting"
 
 	"github.com/egoist/mygo/ui"
 )
 
+//go:embed format_help.txt
+var formatHelpText string
+
 // Modal stores state and renders the settings modal.
 type Modal struct {
-	Open          bool
-	FileFormat    string
-	PromptOpen    bool
-	PromptEntries setting.PromptTable
+	Open           bool
+	FileFormat     string
+	FormatHelpOpen bool
+	PromptOpen     bool
+	PromptEntries  setting.PromptTable
 }
 
 // New returns a settings modal with default values.
@@ -79,7 +85,12 @@ func (m *Modal) View(c *ui.Context) {
 			})
 
 			ui.Column(c).Gap(8).Children(func() {
-				ui.Text(c, "改名檔案格式")
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					ui.Text(c, "改名檔案格式")
+					if ui.Button(c, "說明").Clicked() {
+						m.FormatHelpOpen = true
+					}
+				})
 				if ui.TextInput(c, &m.FileFormat).Fill().Changed() {
 					m.saveFileFormat()
 				}
@@ -96,6 +107,7 @@ func (m *Modal) View(c *ui.Context) {
 	})
 
 	m.promptView(c)
+	m.formatHelpView(c)
 }
 
 func (m *Modal) promptView(c *ui.Context) {
@@ -157,6 +169,22 @@ func (m *Modal) promptView(c *ui.Context) {
 			if ui.Button(c, "新增").Clicked() {
 				m.PromptEntries = append(m.PromptEntries, setting.PromptEntry{})
 				m.savePrompt()
+			}
+		})
+	})
+}
+
+func (m *Modal) formatHelpView(c *ui.Context) {
+	ui.Modal(c, &m.FormatHelpOpen, func() {
+		ui.Column(c).Width(560).Padding(24).Gap(12).Children(func() {
+			ui.Row(c).Justify(ui.End).Children(func() {
+				if ui.Button(c, "X").Clicked() {
+					m.FormatHelpOpen = false
+				}
+			})
+
+			for _, line := range strings.Split(strings.ReplaceAll(strings.TrimRight(formatHelpText, "\r\n"), "\r\n", "\n"), "\n") {
+				ui.Text(c, line)
 			}
 		})
 	})
