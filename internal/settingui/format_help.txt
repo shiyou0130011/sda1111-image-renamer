@@ -1,9 +1,9 @@
 改名檔案格式規則
 可在格式中使用以下佔位符：
-{ MODEL }：模型名稱
-{ SEED }：種子
-{ PROMPT }：由 [PROMPT] 對照表產生
-{ EXT }：檔案副檔名
+{ MODEL } ：模型名稱
+{ SEED }  ：圖片的 seed
+{ PROMPT }：由「提示詞對照表」產生
+{ EXT }   ：檔案副檔名
 
 { PROMPT } 產生規則：
 1. 依 [PROMPT] 對照表由上到下掃描。
