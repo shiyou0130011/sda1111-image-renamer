@@ -1,12 +1,17 @@
 package settingui
 
 import (
+	_ "embed"
 	"log"
+	"strings"
 
 	"ai-img-renamer/internal/setting"
 
 	"github.com/egoist/mygo/ui"
 )
+
+//go:embed format_help.txt
+var formatHelpText string
 
 // Modal stores state and renders the settings modal.
 type Modal struct {
@@ -178,19 +183,9 @@ func (m *Modal) formatHelpView(c *ui.Context) {
 				}
 			})
 
-			ui.Text(c, "改名檔案格式規則")
-			ui.Text(c, "可在格式中使用以下佔位符：")
-			ui.Text(c, "{ MODEL }：模型名稱")
-			ui.Text(c, "{ SEED }：種子")
-			ui.Text(c, "{ PROMPT }：由 [PROMPT] 對照表產生")
-			ui.Text(c, "{ EXT }：檔案副檔名")
-
-			ui.Text(c, "{ PROMPT } 產生規則：")
-			ui.Text(c, "1. 依 [PROMPT] 對照表由上到下掃描。")
-			ui.Text(c, "2. 若 prompt 中的標籤命中 key，則輸出對應 value。")
-			ui.Text(c, "3. 若 value 包含逗號，會分割為多個詞依序輸出。")
-			ui.Text(c, "4. 多個命中結果以 _ 串接。")
-			ui.Text(c, "5. 若不同 key 對應到相同 value，只保留一次。")
+			for _, line := range strings.Split(strings.ReplaceAll(strings.TrimRight(formatHelpText, "\r\n"), "\r\n", "\n"), "\n") {
+				ui.Text(c, line)
+			}
 		})
 	})
 }
