@@ -10,10 +10,11 @@ import (
 
 // Modal stores state and renders the settings modal.
 type Modal struct {
-	Open          bool
-	FileFormat    string
-	PromptOpen    bool
-	PromptEntries setting.PromptTable
+	Open           bool
+	FileFormat     string
+	FormatHelpOpen bool
+	PromptOpen     bool
+	PromptEntries  setting.PromptTable
 }
 
 // New returns a settings modal with default values.
@@ -79,7 +80,12 @@ func (m *Modal) View(c *ui.Context) {
 			})
 
 			ui.Column(c).Gap(8).Children(func() {
-				ui.Text(c, "改名檔案格式")
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					ui.Text(c, "改名檔案格式")
+					if ui.Button(c, "說明").Clicked() {
+						m.FormatHelpOpen = true
+					}
+				})
 				if ui.TextInput(c, &m.FileFormat).Fill().Changed() {
 					m.saveFileFormat()
 				}
@@ -96,6 +102,7 @@ func (m *Modal) View(c *ui.Context) {
 	})
 
 	m.promptView(c)
+	m.formatHelpView(c)
 }
 
 func (m *Modal) promptView(c *ui.Context) {
@@ -158,6 +165,31 @@ func (m *Modal) promptView(c *ui.Context) {
 				m.PromptEntries = append(m.PromptEntries, setting.PromptEntry{})
 				m.savePrompt()
 			}
+		})
+	})
+}
+
+func (m *Modal) formatHelpView(c *ui.Context) {
+	ui.Modal(c, &m.FormatHelpOpen, func() {
+		ui.Column(c).Width(560).Padding(24).Gap(12).Children(func() {
+			ui.Row(c).Justify(ui.End).Children(func() {
+				if ui.Button(c, "X").Clicked() {
+					m.FormatHelpOpen = false
+				}
+			})
+
+			ui.Text(c, "改名檔案格式規則")
+			ui.Text(c, "可在格式中使用以下佔位符：")
+			ui.Text(c, "{ MODEL }：模型名稱")
+			ui.Text(c, "{ SEED }：種子")
+			ui.Text(c, "{ PROMPT }：由 [PROMPT] 對照表產生")
+			ui.Text(c, "{ EXT }：檔案副檔名")
+
+			ui.Text(c, "{ PROMPT } 產生規則：")
+			ui.Text(c, "1. 依 [PROMPT] 對照表由上到下掃描。")
+			ui.Text(c, "2. 若 prompt 中的標籤命中 key，則輸出對應 value。")
+			ui.Text(c, "3. 多個命中結果以 _ 串接。")
+			ui.Text(c, "4. 若不同 key 對應到相同 value，只保留一次。")
 		})
 	})
 }
