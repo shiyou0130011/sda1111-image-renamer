@@ -66,3 +66,28 @@ func TestBuildFileName_PromptLength(t *testing.T) {
 		t.Fatalf("BuildFileName() = %q, want %q", got, want)
 	}
 }
+
+func TestBuildPrompt_CommaSeparatedValue(t *testing.T) {
+	table := setting.PromptTable{
+		{Key: "Lorem", Value: "ipsum, dolor"},
+	}
+
+	got := BuildPrompt(table, "1 girl, Lorem,")
+	want := "ipsum_dolor"
+	if got != want {
+		t.Fatalf("BuildPrompt() = %q, want %q", got, want)
+	}
+}
+
+func TestBuildPrompt_CommaSeparatedValueDeduplicate(t *testing.T) {
+	table := setting.PromptTable{
+		{Key: "Lorem", Value: "ipsum, dolor"},
+		{Key: "Ut", Value: "ipsum, mi"},
+	}
+
+	got := BuildPrompt(table, "1 girl, Lorem, Ut")
+	want := "ipsum_dolor_mi"
+	if got != want {
+		t.Fatalf("BuildPrompt() = %q, want %q", got, want)
+	}
+}

@@ -52,12 +52,13 @@ func BuildPrompt(table setting.PromptTable, prompt string) string {
 		if !containsToken(tokens, entry.Key) {
 			continue
 		}
-		value := entry.Value
-		if _, ok := seen[value]; ok {
-			continue
+		for _, value := range splitPromptTokens(entry.Value) {
+			if _, ok := seen[value]; ok {
+				continue
+			}
+			seen[value] = struct{}{}
+			parts = append(parts, value)
 		}
-		seen[value] = struct{}{}
-		parts = append(parts, value)
 	}
 	return strings.Join(parts, "_")
 }
