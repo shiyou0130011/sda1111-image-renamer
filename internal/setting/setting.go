@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/pelletier/go-toml/v2"
 	"github.com/pelletier/go-toml/v2/unstable"
@@ -70,12 +71,11 @@ func (p PromptTable) MarshalTOML() ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		value, err := toml.Marshal(entry.Value)
+		value, err := marshalTOMLString(entry.Value)
 		if err != nil {
 			return nil, err
 		}
-		fmt.Fprintf(&buf, "%s = %s", key, bytes.TrimSpace(value))
-		buf.WriteByte('\n')
+		fmt.Fprintf(&buf, "%s = %s\n", key, value)
 	}
 	return buf.Bytes(), nil
 }
@@ -84,11 +84,20 @@ func formatPromptKey(key string) (string, error) {
 	if isBareKey(key) {
 		return key, nil
 	}
-	b, err := toml.Marshal(key)
+	return marshalTOMLString(key)
+}
+
+func marshalTOMLString(v string) (string, error) {
+	b, err := toml.Marshal(map[string]string{"v": v})
 	if err != nil {
 		return "", err
 	}
-	return string(bytes.TrimSpace(b)), nil
+	s := strings.TrimSpace(string(b))
+	const prefix = "v = "
+	if !strings.HasPrefix(s, prefix) {
+		return "", fmt.Errorf("unexpected TOML string encoding: %q", s)
+	}
+	return strings.TrimPrefix(s, prefix), nil
 }
 
 func isBareKey(key string) bool {
