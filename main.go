@@ -1,8 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"log"
+	"os"
 	"path/filepath"
+	"strings"
 
 	"ai-img-renamer/internal/dialog"
 	"ai-img-renamer/internal/pngmeta"
@@ -23,6 +26,7 @@ type app struct {
 	folder   string
 	files    []pngmeta.File
 	settings settingui.Modal
+	renaming bool
 }
 
 func (a *app) selectFolder() {
@@ -45,6 +49,72 @@ func (a *app) selectFolder() {
 	})
 }
 
+func (a *app) renameFiles() {
+	if a.renaming {
+		return
+	}
+	folder := a.folder
+	files := append([]pngmeta.File(nil), a.files...)
+	if folder == "" || len(files) == 0 {
+		return
+	}
+
+	renameCfg, err := setting.Load()
+	if err != nil {
+		log.Printf("load setting: %v", err)
+		renameCfg = setting.Default()
+	}
+
+	a.renaming = true
+	go func() {
+		finish := func(refreshed []pngmeta.File, refreshErr error) {
+			if a.window != nil {
+				a.window.Update(func() {
+					a.renaming = false
+					if refreshErr != nil {
+						log.Printf("read folder %q: %v", folder, refreshErr)
+						return
+					}
+					if a.folder == folder {
+						a.files = refreshed
+					}
+				})
+				return
+			}
+			a.renaming = false
+			if refreshErr == nil && a.folder == folder {
+				a.files = refreshed
+			}
+		}
+		reserved := make(map[string]struct{}, len(files))
+		for _, f := range files {
+			reserved[strings.ToLower(f.Name)] = struct{}{}
+		}
+
+		for _, f := range files {
+			oldPath := filepath.Join(folder, f.Name)
+			newName := renamer.BuildFileName(renameCfg, f.Model, f.Seed, f.Prompt, filepath.Ext(f.Name))
+			newName = sanitizeFileName(newName)
+			if newName == "" || strings.EqualFold(newName, f.Name) {
+				continue
+			}
+
+			newName = uniqueFileName(folder, newName, reserved)
+			newPath := filepath.Join(folder, newName)
+			if err := os.Rename(oldPath, newPath); err != nil {
+				log.Printf("rename %q -> %q: %v", f.Name, newName, err)
+				continue
+			}
+
+			delete(reserved, strings.ToLower(f.Name))
+			reserved[strings.ToLower(newName)] = struct{}{}
+		}
+
+		refreshed, err := pngmeta.ListReadablePNGFiles(folder)
+		finish(refreshed, err)
+	}()
+}
+
 func (a *app) view(c *ui.Context) {
 	renameCfg, err := setting.Load()
 	if err != nil {
@@ -61,6 +131,9 @@ func (a *app) view(c *ui.Context) {
 				if ui.Button(c, "開啟設定檔").Clicked() {
 					a.settings.Show()
 				}
+				if ui.Button(c, "改名").Clicked() {
+					a.renameFiles()
+				}
 			})
 		})
 
@@ -75,6 +148,52 @@ func (a *app) view(c *ui.Context) {
 	})
 
 	a.settings.View(c)
+}
+
+func sanitizeFileName(name string) string {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return ""
+	}
+
+	var b strings.Builder
+	for _, r := range name {
+		if r < 32 || strings.ContainsRune(`<>:"/\|?*`, r) {
+			b.WriteRune('_')
+			continue
+		}
+		b.WriteRune(r)
+	}
+
+	name = strings.TrimSpace(b.String())
+	name = strings.TrimRight(name, ". ")
+	return name
+}
+
+func uniqueFileName(folder, name string, reserved map[string]struct{}) string {
+	lower := strings.ToLower(name)
+	if _, exists := reserved[lower]; !exists {
+		if _, err := os.Stat(filepath.Join(folder, name)); os.IsNotExist(err) {
+			return name
+		}
+	}
+
+	ext := filepath.Ext(name)
+	base := strings.TrimSuffix(name, ext)
+	for i := 2; ; i++ {
+		candidate := fmt.Sprintf("%s_%d%s", base, i, ext)
+		lower := strings.ToLower(candidate)
+		if _, exists := reserved[lower]; exists {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(folder, candidate)); err == nil {
+			continue
+		} else if !os.IsNotExist(err) {
+			log.Printf("stat %q: %v", candidate, err)
+			continue
+		}
+		return candidate
+	}
 }
 
 func main() {
