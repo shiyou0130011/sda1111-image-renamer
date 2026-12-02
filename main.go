@@ -105,6 +105,7 @@ func (a *app) renameFiles() {
 				log.Printf("rename %q -> %q: %v", f.Name, newName, err)
 				continue
 			}
+			log.Printf("已改名 %q -> %q", f.Name, newName)
 
 			delete(reserved, strings.ToLower(f.Name))
 			reserved[strings.ToLower(newName)] = struct{}{}
