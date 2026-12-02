@@ -151,6 +151,11 @@ func (m *Modal) promptView(c *ui.Context) {
 				}
 				_ = action
 			})
+
+			if ui.Button(c, "新增").Clicked() {
+				m.PromptEntries = append(m.PromptEntries, setting.PromptEntry{})
+				m.savePrompt()
+			}
 		})
 	})
 }
