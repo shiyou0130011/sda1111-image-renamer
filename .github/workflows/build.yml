@@ -128,5 +128,25 @@ jobs:
       if: env.SUPPORT_CURRENT == 'true'
       run: go tool mygo build
 
+
+      
+    - name: Artifacts for Windows
+      if: env.SUPPORT_RUN_WIN == 'true'  
+      uses: actions/upload-artifact@v6
+      with:
+        path: build/windows-amd64/ai-img-renamer.exe
+        name: ai-img-renamer-app-windows
+        retention-days: 5
+
+        
+    - name: Deploy File for Linux Amd64
+      if: env.SUPPORT_RUN_LINUX_64 == 'true'
+      uses: actions/upload-artifact@v6
+      with:
+        path: build/linux-amd64/ai-img-renamer
+        name: ai-img-renamer-app-linux-amd64
+        retention-days: 5
+    
+
     
       
