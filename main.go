@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"ai-img-renamer/internal/dialog"
-	"ai-img-renamer/internal/pngmeta"
-	"ai-img-renamer/internal/renamer"
-	"ai-img-renamer/internal/setting"
-	"ai-img-renamer/internal/settingui"
+	"github.com/shiyou0130011/ai-img-renamer/internal/dialog"
+	"github.com/shiyou0130011/ai-img-renamer/internal/pngmeta"
+	"github.com/shiyou0130011/ai-img-renamer/internal/renamer"
+	"github.com/shiyou0130011/ai-img-renamer/internal/setting"
+	"github.com/shiyou0130011/ai-img-renamer/internal/settingui"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
