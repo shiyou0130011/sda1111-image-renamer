@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	appDirName = "ai-img-renamer"
+	appDirName = "sda1111-image-renamer"
 	fileName   = "setting.toml"
 	dirPerm    = 0o755
 	filePerm   = 0o644
@@ -136,7 +136,7 @@ func Default() Setting {
 
 // Path returns the absolute path to the setting file.
 //
-// The file is stored at %APPDATA%/ai-img-renamer/setting.toml on Windows.
+// The file is stored at %APPDATA%/sda1111-image-renamer/setting.toml on Windows.
 func Path() (string, error) {
 	configDir, err := os.UserConfigDir()
 	if err != nil {

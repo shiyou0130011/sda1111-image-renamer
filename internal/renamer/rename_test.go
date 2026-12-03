@@ -3,7 +3,7 @@ package renamer
 import (
 	"testing"
 
-	"github.com/shiyou0130011/ai-img-renamer/internal/setting"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/setting"
 )
 
 func TestBuildPrompt(t *testing.T) {

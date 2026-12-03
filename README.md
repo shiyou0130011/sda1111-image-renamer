@@ -1,1 +1,1 @@
-# ai-img-renamer
+# sda1111-image-renamer

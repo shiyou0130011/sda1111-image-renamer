@@ -1,4 +1,4 @@
-module github.com/shiyou0130011/ai-img-renamer
+module github.com/shiyou0130011/sda1111-image-renamer
 
 go 1.27.3
 

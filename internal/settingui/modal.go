@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/shiyou0130011/ai-img-renamer/internal/setting"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/setting"
 
 	"github.com/egoist/mygo/ui"
 )

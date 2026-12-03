@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/shiyou0130011/ai-img-renamer/internal/setting"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/setting"
 )
 
 // BuildFileName returns the renamed file name based on the setting format and

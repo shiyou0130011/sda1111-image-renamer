@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/shiyou0130011/ai-img-renamer/internal/dialog"
-	"github.com/shiyou0130011/ai-img-renamer/internal/pngmeta"
-	"github.com/shiyou0130011/ai-img-renamer/internal/renamer"
-	"github.com/shiyou0130011/ai-img-renamer/internal/setting"
-	"github.com/shiyou0130011/ai-img-renamer/internal/settingui"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/dialog"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/pngmeta"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/renamer"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/setting"
+	"github.com/shiyou0130011/sda1111-image-renamer/internal/settingui"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -203,7 +203,7 @@ func main() {
 	}
 	mygo.App.WhenReady(func() {
 		a.window = mygo.NewWindow(mygo.WindowOptions{
-			Title:     "ai-img-renamer",
+			Title:     "sda1111-image-renamer",
 			Width:     800,
 			Height:    500,
 			MinWidth:  480,
