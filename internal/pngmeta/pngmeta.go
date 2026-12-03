@@ -1,7 +1,7 @@
 package pngmeta
 
 import (
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -62,14 +62,14 @@ func ListReadablePNGFiles(folder string) ([]File, error) {
 
 			f, err := os.Open(filepath.Join(folder, name))
 			if err != nil {
-				log.Printf("無法讀取檔案 %q: %v", name, err)
+				slog.Error("read png file", "file", name, "err", err)
 				return
 			}
 
 			prompt, seed, model, metaErr := sda1111.GetImageMetadata(f)
 			f.Close()
 			if metaErr != nil {
-				log.Printf("無法讀取檔案 %q: %v", name, metaErr)
+				slog.Error("read png metadata", "file", name, "err", metaErr)
 				return
 			}
 

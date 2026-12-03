@@ -2,7 +2,7 @@ package settingui
 
 import (
 	_ "embed"
-	"log"
+	"log/slog"
 	"strings"
 
 	"github.com/shiyou0130011/ai-img-renamer/internal/setting"
@@ -33,7 +33,7 @@ func New() Modal {
 func (m *Modal) Show() {
 	s, err := setting.Load()
 	if err != nil {
-		log.Printf("load setting: %v", err)
+		slog.Error("load setting", "err", err)
 		s = setting.Default()
 	}
 	m.FileFormat = s.FileFormat
@@ -43,19 +43,19 @@ func (m *Modal) Show() {
 func (m *Modal) saveFileFormat() {
 	s, err := setting.Load()
 	if err != nil {
-		log.Printf("load setting: %v", err)
+		slog.Error("load setting", "err", err)
 		s = setting.Default()
 	}
 	s.FileFormat = m.FileFormat
 	if err := setting.Save(s); err != nil {
-		log.Printf("save setting: %v", err)
+		slog.Error("save setting", "err", err)
 	}
 }
 
 func (m *Modal) showPrompt() {
 	s, err := setting.Load()
 	if err != nil {
-		log.Printf("load setting: %v", err)
+		slog.Error("load setting", "err", err)
 		s = setting.Default()
 	}
 	m.PromptEntries = append(setting.PromptTable(nil), s.Prompt...)
@@ -65,12 +65,12 @@ func (m *Modal) showPrompt() {
 func (m *Modal) savePrompt() {
 	s, err := setting.Load()
 	if err != nil {
-		log.Printf("load setting: %v", err)
+		slog.Error("load setting", "err", err)
 		s = setting.Default()
 	}
 	s.Prompt = append(setting.PromptTable(nil), m.PromptEntries...)
 	if err := setting.Save(s); err != nil {
-		log.Printf("save setting: %v", err)
+		slog.Error("save setting", "err", err)
 	}
 }
 

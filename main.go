@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -33,7 +33,7 @@ func (a *app) selectFolder() {
 	dialog.SelectFolder(a.window, func(path string) {
 		files, err := pngmeta.ListReadablePNGFiles(path)
 		if err != nil {
-			log.Printf("read folder %q: %v", path, err)
+			slog.Error("read folder", "path", path, "err", err)
 			files = nil
 		}
 
@@ -61,7 +61,7 @@ func (a *app) renameFiles() {
 
 	renameCfg, err := setting.Load()
 	if err != nil {
-		log.Printf("load setting: %v", err)
+		slog.Error("load setting", "err", err)
 		renameCfg = setting.Default()
 	}
 
@@ -72,7 +72,7 @@ func (a *app) renameFiles() {
 				a.window.Update(func() {
 					a.renaming = false
 					if refreshErr != nil {
-						log.Printf("read folder %q: %v", folder, refreshErr)
+						slog.Error("read folder", "path", folder, "err", refreshErr)
 						return
 					}
 					if a.folder == folder {
@@ -102,10 +102,10 @@ func (a *app) renameFiles() {
 			newName = uniqueFileName(folder, newName, reserved)
 			newPath := filepath.Join(folder, newName)
 			if err := os.Rename(oldPath, newPath); err != nil {
-				log.Printf("rename %q -> %q: %v", f.Name, newName, err)
+				slog.Error("rename file", "from", f.Name, "to", newName, "err", err)
 				continue
 			}
-			log.Printf("已改名 %q -> %q", f.Name, newName)
+			slog.Info("renamed file", "from", f.Name, "to", newName)
 
 			delete(reserved, strings.ToLower(f.Name))
 			reserved[strings.ToLower(newName)] = struct{}{}
@@ -119,7 +119,7 @@ func (a *app) renameFiles() {
 func (a *app) view(c *ui.Context) {
 	renameCfg, err := setting.Load()
 	if err != nil {
-		log.Printf("load setting: %v", err)
+		slog.Error("load setting", "err", err)
 		renameCfg = setting.Default()
 	}
 
@@ -190,7 +190,7 @@ func uniqueFileName(folder, name string, reserved map[string]struct{}) string {
 		if _, err := os.Stat(filepath.Join(folder, candidate)); err == nil {
 			continue
 		} else if !os.IsNotExist(err) {
-			log.Printf("stat %q: %v", candidate, err)
+			slog.Error("stat file", "path", candidate, "err", err)
 			continue
 		}
 		return candidate
@@ -215,6 +215,7 @@ func main() {
 		})
 	})
 	if err := mygo.App.Run(); err != nil {
-		log.Fatal(err)
+		slog.Error("app run failed", "err", err)
+		os.Exit(1)
 	}
 }
