@@ -117,6 +117,7 @@ func (a *app) renameFiles() {
 }
 
 func (a *app) view(c *ui.Context) {
+	c.SetTheme(ui.LightTheme())
 	renameCfg, err := setting.Load()
 	if err != nil {
 		slog.Error("load setting", "err", err)
