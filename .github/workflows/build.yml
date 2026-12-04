@@ -147,6 +147,20 @@ jobs:
         name: sda1111-image-renamer-app-linux-amd64
         retention-days: 5
     
+    - name: Deploy File for Mac Arm64
+      if: env.SUPPORT_RUN_MAC_ARM == 'true'
+      uses: actions/upload-artifact@v6
+      with:
+        path: build/darwin-arm64/sda1111-image-renamer.app
+        name: sda1111-image-renamer-app-mac-arm64
+        retention-days: 5
 
+    - name: Deploy File for Mac x86
+      if: env.SUPPORT_RUN_MAC_X86 == 'true'
+      uses: actions/upload-artifact@v6
+      with:
+        path: build/darwin-arm64/sda1111-image-renamer.app
+        name: sda1111-image-renamer-app-mac-x86
+        retention-days: 5
     
       
